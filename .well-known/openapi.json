@@ -1,0 +1,122 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hotel Bookings – Task Creator",
+    "version": "1.0.0",
+    "description": "Creates a task in the Notion database via a Make.com webhook. This action forwards JSON payloads to Make, which then creates the database item in Notion."
+  },
+  "servers": [
+    {
+      "url": "https://hook.us2.make.com/cao033kmj1yyc3ycm31v4p26g1947aze"
+    }
+  ],
+  "paths": {
+    "/": {
+      "post": {
+        "operationId": "createTask",
+        "summary": "Create Dev Task in Notion (via Make)",
+        "description": "Sends a JSON payload to the Make webhook to create a task in the Notion database 'Sprints Software Dev'.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Task title to be created in Notion."
+                  },
+                  "aplicacion": {
+                    "type": "string",
+                    "description": "Aplicación (Notion select). Recommended values.",
+                    "enum": [
+                      "SellMyTour",
+                      "Hotel Bookings",
+                      "Mr Sanchos",
+                      "O&PA",
+                      "Buceo"
+                    ]
+                  },
+                  "responsable": {
+                    "type": "string",
+                    "description": "Assignee (Notion select).",
+                    "enum": ["Alfonso", "Benjamin", "Pablo"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Task status (Notion status).",
+                    "enum": [
+                      "Pendiente",
+                      "Por Definir",
+                      "en Desarrollo",
+                      "en QA",
+                      "Atorado",
+                      "Cancelado",
+                      "Terminado"
+                    ]
+                  },
+                  "notas": {
+                    "type": "string",
+                    "description": "Notes to include in the task."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "Optional Lovable prompt or technical context."
+                  },
+                  "module": {
+                    "type": "string",
+                    "description": "Module name (Notion select). Existing option: 'Notificationes'. You may send other values if your Make step supports creating new options."
+                  },
+                  "deadline": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Optional deadline in YYYY-MM-DD."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Optional reference URL to store in the task."
+                  }
+                },
+                "required": ["name", "aplicacion", "responsable", "status"]
+              },
+              "example": {
+                "name": "Probar correo de confirmación de reserva al cliente",
+                "aplicacion": "Hotel Bookings",
+                "responsable": "Benjamin",
+                "status": "Pendiente",
+                "notas": "Verificar que el cliente reciba el correo correcto con todos los detalles de la reserva confirmada.",
+                "prompt": "Este es el prompt para lovable",
+                "module": "Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook accepted. The task should be created by Make/Notion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Payload forwarded to Make webhook."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request – invalid JSON or missing required fields."
+          },
+          "500": {
+            "description": "Server error from webhook or Make scenario."
+          }
+        }
+      }
+    }
+  }
+}
